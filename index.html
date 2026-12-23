@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Year 2027 Gift ✨</title>
+    
+    <!-- Google Fonts: Poppins for English UI & Cairo/Tajawal for the Arabic letter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&family=Poppins:wght@400;500;600;700;800&family=Tajawal:wght@500;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        /* Base styling & festive dark starry theme */
+        :root {
+            --bg-dark: #0b0918;
+            --bg-gradient: radial-gradient(circle at 50% 20%, #241938 0%, #110d24 58%, #070612 100%);
+            --gold: #f5c96a;
+            --gold-glow: rgba(245, 201, 106, 0.45);
+            --rose-gold: #e6a8b2;
+            --crimson: #8e1c36;
+            --crimson-dark: #631124;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-gradient);
+            background-color: var(--bg-dark);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .font-arabic {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            background: var(--bg-gradient);
+            background-color: var(--bg-dark);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Background twinkling stars */
+        #stars-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Confetti canvas overlay */
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        /* Stage transitions */
+        .stage {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            width: 100%;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .stage.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Gold glowing text */
+        .gold-text {
+            color: var(--gold);
+            text-shadow: 0 0 20px var(--gold-glow);
+        }
+
+        /* Countdown card styling */
+        .timer-box {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(245, 201, 106, 0.3);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), inset 0 0 12px rgba(245, 201, 106, 0.08);
+        }
+
+        /* Primary festive button */
+        .btn-gold {
+            background: linear-gradient(135deg, #f7d683 0%, #d49a3a 100%);
+            color: #161224;
+            font-weight: 800;
+            border-radius: 9999px;
+            box-shadow: 0 6px 24px rgba(245, 201, 106, 0.35);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn-gold:hover, .btn-gold:active {
+            transform: scale(1.04);
+            box-shadow: 0 8px 30px rgba(245, 201, 106, 0.55);
+        }
+
+        /* 3D Interactive Envelope */
+        .envelope-wrapper {
+            perspective: 1000px;
+            cursor: pointer;
+            margin: 1.5rem auto;
+        }
+
+        .envelope {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            background: var(--crimson-dark);
+            border-radius: 0 0 14px 14px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+            transition: transform 0.4s ease;
+        }
+
+        @media (min-width: 640px) {
+            .envelope {
+                width: 360px;
+                height: 230px;
+            }
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 110px solid #a82442;
+            transform-origin: top center;
+            transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.3s ease;
+            z-index: 4;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+        }
+
+        @media (min-width: 640px) {
+            .envelope-flap {
+                border-left-width: 180px;
+                border-right-width: 180px;
+                border-top-width: 125px;
+            }
+        }
+
+        .envelope-front {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            pointer-events: none;
+            overflow: hidden;
+            border-radius: 0 0 14px 14px;
+        }
+
+        .envelope-front::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            border-left: 150px solid var(--crimson);
+            border-right: 150px solid var(--crimson);
+            border-top: 100px solid transparent;
+            border-bottom: 100px solid #75152b;
+        }
+
+        @media (min-width: 640px) {
+            .envelope-front::before {
+                border-left-width: 180px;
+                border-right-width: 180px;
+                border-top-width: 115px;
+                border-bottom-width: 115px;
+            }
+        }
+
+        /* Wax Seal */
+        .wax-seal {
+            position: absolute;
+            top: 82px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 58px;
+            height: 58px;
+            background: radial-gradient(circle at 30% 30%, #ffe194, #c9922c);
+            border-radius: 50%;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #4f101e;
+            font-size: 1.6rem;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.45), inset 0 2px 4px rgba(255,255,255,0.6);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        @media (min-width: 640px) {
+            .wax-seal {
+                top: 96px;
+            }
+        }
+
+        /* Letter inside the envelope */
+        .letter {
+            position: absolute;
+            left: 50%;
+            bottom: 10px;
+            transform: translateX(-50%);
+            width: 88%;
+            background: #fffaf0;
+            color: #2c1e21;
+            border-radius: 12px;
+            padding: 1.25rem;
+            z-index: 2;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+            transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), z-index 0.1s 0.4s;
+            max-height: 170px;
+            overflow: hidden;
+        }
+
+        /* Open Envelope State */
+        .envelope.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .envelope.open .wax-seal {
+            opacity: 0;
+            transform: translateX(-50%) scale(0.5);
+            pointer-events: none;
+        }
+
+        .envelope.open .letter {
+            transform: translateX(-50%) translateY(-135px);
+            z-index: 6;
+            max-height: 410px;
+            overflow-y: auto;
+        }
+
+        /* Polaroid Memory Cards */
+        .polaroid-track {
+            display: flex;
+            gap: 1.25rem;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            padding: 1rem 0.75rem 2rem;
+            width: 100%;
+            max-width: 1120px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(245, 201, 106, 0.4) transparent;
+        }
+        .polaroid-track::-webkit-scrollbar {
+            height: 6px;
+        }
+        .polaroid-track::-webkit-scrollbar-thumb {
+            background: rgba(245, 201, 106, 0.4);
+            border-radius: 9999px;
+        }
+
+        /* Polaroid Memory Cards */
+        .polaroid-track {
+            display: flex;
+            gap: 1.25rem;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            padding: 1rem 0.5rem 2rem;
+            width: 100%;
+            max-width: 960px;
+            scrollbar-width: none;
+        }
+        .polaroid-track::-webkit-scrollbar {
+            display: none;
+        }
+
+        .polaroid-card {
+            flex: 0 0 265px;
+            scroll-snap-align: center;
+            background: #fffdf8;
+            color: #2a1f24;
+            padding: 0.85rem 0.85rem 1.25rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 16px 35px rgba(0, 0, 0, 0.45);
+            transform: rotate(var(--tilt, 0deg));
+            transition: transform 0.3s ease;
+            position: relative;
+        }
+
+        .polaroid-card:hover {
+            transform: rotate(0deg) scale(1.03);
+        }
+
+        .photo-frame {
+            width: 100%;
+            height: 230px;
+            background: #e9e4db;
+            border-radius: 0.4rem;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .photo-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 14, 30, 0.55);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-align: center;
+            padding: 0.5rem;
+        }
+
+        .photo-frame:hover .photo-overlay,
+        .photo-frame.empty .photo-overlay {
+            opacity: 1;
+        }
+
+        /* Editable text styling */
+        [contenteditable="true"] {
+            outline: none;
+            border-bottom: 1px dashed rgba(142, 28, 54, 0.35);
+            transition: background 0.2s;
+        }
+        [contenteditable="true"]:focus {
+            background: rgba(245, 201, 106, 0.2);
+            border-radius: 4px;
+        }
+
+        /* Playful escaping button */
+        #no-btn {
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Animated Starry Background -->
+    <canvas id="stars-canvas"></canvas>
+    <!-- Confetti Celebration Overlay -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- ==========================================
+         STAGE 1: COUNTDOWN TO NEW YEAR 2027
+    =========================================== -->
+    <section id="stage-1" class="stage active">
+        <div class="text-center max-w-xl w-full space-y-6">
+            <div class="inline-block px-4 py-1.5 rounded-full bg-white/10 border border-amber-300/30 text-amber-200 text-sm font-semibold">
+                ✨ A Special Surprise for the New Year
+            </div>
+
+            <h1 class="text-5xl sm:text-7xl font-extrabold tracking-wide gold-text">
+                2027
+            </h1>
+            <p class="text-xl sm:text-2xl font-bold text-white/90">
+                Countdown to New Year
+            </p>
+
+            <!-- Timer Grid -->
+            <div class="grid grid-cols-4 gap-3 sm:gap-4 mt-4">
+                <div class="timer-box p-3 sm:p-5">
+                    <div id="days" class="text-2xl sm:text-4xl font-extrabold gold-text">00</div>
+                    <div class="text-xs sm:text-sm text-white/70 mt-1">Days</div>
+                </div>
+                <div class="timer-box p-3 sm:p-5">
+                    <div id="hours" class="text-2xl sm:text-4xl font-extrabold gold-text">00</div>
+                    <div class="text-xs sm:text-sm text-white/70 mt-1">Hours</div>
+                </div>
+                <div class="timer-box p-3 sm:p-5">
+                    <div id="minutes" class="text-2xl sm:text-4xl font-extrabold gold-text">00</div>
+                    <div class="text-xs sm:text-sm text-white/70 mt-1">Minutes</div>
+                </div>
+                <div class="timer-box p-3 sm:p-5">
+                    <div id="seconds" class="text-2xl sm:text-4xl font-extrabold gold-text">00</div>
+                    <div class="text-xs sm:text-sm text-white/70 mt-1">Seconds</div>
+                </div>
+            </div>
+
+            <p class="text-sm text-white/60">
+                Counting down to January 1, 2027 at 12:00 AM
+            </p>
+
+            <!-- Skip / Preview Button -->
+            <div class="pt-4">
+                <button id="skip-to-envelope" class="btn-gold px-8 py-3.5 text-lg">
+                    Skip Countdown ✨
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         STAGE 2: INTERACTIVE 3D ENVELOPE
+    =========================================== -->
+    <section id="stage-2" class="stage">
+        <div class="text-center max-w-lg w-full flex flex-col items-center">
+            <h2 class="text-2xl sm:text-3xl font-extrabold gold-text mb-2">
+                A Letter Just for You 💌
+            </h2>
+            <p id="envelope-hint" class="text-white/80 text-base mb-12 transition-opacity duration-300">
+                Tap the envelope to open 💌
+            </p>
+
+            <!-- Envelope Container -->
+            <div class="envelope-wrapper" id="envelope-wrapper">
+                <div class="envelope" id="envelope">
+                    <div class="envelope-flap"></div>
+                    <div class="wax-seal">✦</div>
+                    <div class="letter text-right font-arabic" dir="rtl">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-rose-800/70">رسالة 2027 الخاصة</span>
+                            <span class="text-rose-700 text-lg">🎀</span>
+                        </div>
+                        <!-- Exact user-provided Arabic message -->
+                        <div contenteditable="true" class="space-y-3 text-sm sm:text-base leading-relaxed font-medium text-stone-800">
+                            <p>
+                                سنة جديدة وإنتِ معي، وإن شاء الله كل سنيني الجايّة تكوني فيها. بحبك وبحب كل ذكرى جمعتنا، كل ضحكة، كل موقف، وكل لحظة حلوة عشناها سوا. بتمنى تظلي بحياتي بكل مراحلها، وبكل سنيني، وتكوني من الناس اللي ما بفقدهم لا بالدنيا ولا بالآخرة. الله يديمك إلي، ويكتبلك أيام حلوة قد قلبك، ويحققلك كل اللي بتتمنيه انتو نعمة من النعم الي الله أعطاني ياها .
+                            </p>
+                            <p class="font-bold text-rose-900 pt-1">
+                                اللهم ارزقني صحبتهم بالجنة كما زرقتني صحبتهم بالدنيا ♥️
+                            </p>
+                        </div>
+                    </div>
+                    <div class="envelope-front"></div>
+                </div>
+            </div>
+
+            <!-- Next Stage Button (Revealed after opening envelope) -->
+            <div id="to-memories-wrap" class="mt-32 opacity-0 pointer-events-none transition-all duration-500">
+                <button id="to-memories-btn" class="btn-gold px-8 py-3.5 text-lg">
+                    See Our Memories 📸
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         STAGE 3: 15-PHOTO POLAROID MEMORY GALLERY
+    =========================================== -->
+    <section id="stage-3" class="stage">
+        <div class="text-center max-w-5xl w-full space-y-3">
+            <h2 class="text-3xl sm:text-4xl font-extrabold gold-text">
+                Our 2026 Memories ✨
+            </h2>
+            <p class="text-white/80 text-sm sm:text-base max-w-xl mx-auto">
+                Swipe horizontally through all 15 Polaroid frames — <strong>tap any photo frame</strong> to add your own picture from your device, and tap any caption to edit it!
+            </p>
+
+            <!-- Scrollable Polaroid Track (Populated with 15 cards by JS) -->
+            <div class="polaroid-track mx-auto" id="polaroid-track"></div>
+
+            <!-- Hidden single file input used for uploading photos -->
+            <input type="file" id="photo-uploader" accept="image/*" class="hidden">
+
+            <div class="pt-2">
+                <button id="to-question-btn" class="btn-gold px-8 py-3.5 text-lg">
+                    Next Surprise 🎉
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         STAGE 4: PLAYFUL CLOSING QUESTION
+    =========================================== -->
+    <section id="stage-4" class="stage">
+        <div class="text-center max-w-lg w-full space-y-6 bg-white/5 border border-amber-300/20 backdrop-blur-md rounded-3xl p-8 shadow-2xl">
+            <div class="text-sm font-bold tracking-widest text-amber-200/80 uppercase">
+                One Last Question
+            </div>
+
+            <h2 id="question-title" class="text-3xl sm:text-4xl font-extrabold gold-text leading-snug">
+                Will you stay my bestie in 2027 too? 🥺
+            </h2>
+
+            <p id="question-sub" class="text-white/75 text-base">
+                Choose wisely 👇
+            </p>
+
+            <!-- Buttons Area -->
+            <div id="buttons-area" class="flex flex-wrap items-center justify-center gap-4 pt-4 min-h-[80px] relative">
+                <button id="yes-btn" class="btn-gold px-8 py-3.5 text-lg z-10">
+                    Yes, always! 💖
+                </button>
+                <button id="no-btn" class="px-7 py-3 text-base font-bold rounded-full border border-dashed border-white/40 text-white/80 hover:bg-white/10">
+                    No
+                </button>
+            </div>
+
+            <!-- Final Celebration Message (Hidden initially) -->
+            <div id="celebration-box" class="hidden space-y-4 pt-2">
+                <div class="text-5xl">🥳🎆💖</div>
+                <p class="text-2xl sm:text-3xl font-extrabold text-amber-300">
+                    Happy New Year 2027! ✨
+                </p>
+                <p class="text-white/90 text-base leading-relaxed">
+                    Here’s to another year of unforgettable laughs, late-night talks, and memories we’ll cherish forever!
+                </p>
+                <button id="restart-btn" class="mt-4 px-6 py-2.5 text-sm font-bold rounded-full bg-white/10 border border-white/25 hover:bg-white/20 transition">
+                    Replay Surprise ↺
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        /* =========================================================
+           1. STARRY BACKGROUND ANIMATION
+        ========================================================= */
+        const starsCanvas = document.getElementById('stars-canvas');
+        const starsCtx = starsCanvas.getContext('2d');
+        let stars = [];
+
+        function resizeCanvas() {
+            starsCanvas.width = window.innerWidth;
+            starsCanvas.height = window.innerHeight;
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+            initStars();
+        }
+
+        function initStars() {
+            stars = [];
+            const count = Math.floor((window.innerWidth * window.innerHeight) / 9000);
+            for (let i = 0; i < count; i++) {
+                stars.push({
+                    x: Math.random() * starsCanvas.width,
+                    y: Math.random() * starsCanvas.height,
+                    radius: Math.random() * 1.6 + 0.4,
+                    alpha: Math.random(),
+                    speed: Math.random() * 0.015 + 0.005
+                });
+            }
+        }
+
+        function animateStars() {
+            starsCtx.clearRect(0, 0, starsCanvas.width, starsCanvas.height);
+            for (const s of stars) {
+                s.alpha += s.speed;
+                if (s.alpha > 1 || s.alpha < 0.15) s.speed *= -1;
+                starsCtx.beginPath();
+                starsCtx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+                starsCtx.fillStyle = `rgba(255, 244, 214, ${s.alpha})`;
+                starsCtx.fill();
+            }
+            requestAnimationFrame(animateStars);
+        }
+
+        /* =========================================================
+           2. STAGE NAVIGATION HELPER
+        ========================================================= */
+        function goToStage(stageId) {
+            document.querySelectorAll('.stage').forEach(stage => {
+                stage.classList.remove('active');
+            });
+            const target = document.getElementById(stageId);
+            if (target) {
+                target.classList.add('active');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        /* =========================================================
+           3. STAGE 1: COUNTDOWN TO JANUARY 1, 2027
+        ========================================================= */
+        const targetDate = new Date('2027-01-01T00:00:00').getTime();
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+
+            if (distance <= 0) {
+                document.getElementById('days').textContent = '00';
+                document.getElementById('hours').textContent = '00';
+                document.getElementById('minutes').textContent = '00';
+                document.getElementById('seconds').textContent = '00';
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById('days').textContent = String(days).padStart(2, '0');
+            document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+        }
+
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        document.getElementById('skip-to-envelope').addEventListener('click', () => {
+            goToStage('stage-2');
+        });
+
+        /* =========================================================
+           4. STAGE 2: INTERACTIVE 3D ENVELOPE
+        ========================================================= */
+        const envelope = document.getElementById('envelope');
+        const envelopeWrapper = document.getElementById('envelope-wrapper');
+        const toMemoriesWrap = document.getElementById('to-memories-wrap');
+        const envelopeHint = document.getElementById('envelope-hint');
+        let isEnvelopeOpen = false;
+
+        envelopeWrapper.addEventListener('click', (e) => {
+            // Prevent closing when user is editing text inside the letter
+            if (e.target.closest('[contenteditable="true"]')) return;
+
+            if (!isEnvelopeOpen) {
+                isEnvelopeOpen = true;
+                envelope.classList.add('open');
+                envelopeHint.textContent = 'Your letter is open ✨';
+                setTimeout(() => {
+                    toMemoriesWrap.classList.remove('opacity-0', 'pointer-events-none');
+                }, 700);
+            }
+        });
+
+        document.getElementById('to-memories-btn').addEventListener('click', () => {
+            goToStage('stage-3');
+        });
+
+        /* =========================================================
+           5. STAGE 3: BUILD 15 POLAROID PHOTO MEMORY FRAMES
+        ========================================================= */
+        const memories = [
+            { title: "Memory #1", caption: "Best Laughs Ever 😄", bg: "2a1f3d" },
+            { title: "Memory #2", caption: "Golden Hour Glow ✨", bg: "3b2632" },
+            { title: "Memory #3", caption: "Favorite Hangout ☕", bg: "1f333d" },
+            { title: "Memory #4", caption: "Unforgettable Night 🌙", bg: "222938" },
+            { title: "Memory #5", caption: "Silly Selfies 🤪", bg: "3d1f2e" },
+            { title: "Memory #6", caption: "Core Memory Unlocked 🔑", bg: "2d2640" },
+            { title: "Memory #7", caption: "Pure Happiness 💛", bg: "382c21" },
+            { title: "Memory #8", caption: "Late Night Talks 🌌", bg: "1c2536" },
+            { title: "Memory #9", caption: "Always My Safe Place 🤍", bg: "332230" },
+            { title: "Memory #10", caption: "Random Adventures 🚗", bg: "1e3236" },
+            { title: "Memory #11", caption: "Good Vibes Only 🎶", bg: "362228" },
+            { title: "Memory #12", caption: "Iconic Moment 📸", bg: "26233d" },
+            { title: "Memory #13", caption: "Forever Grateful 🫶", bg: "38262b" },
+            { title: "Memory #14", caption: "Best Duo Ever 👯", bg: "212e38" },
+            { title: "Memory #15", caption: "Ready for 2027! 🎉", bg: "3b1f33" }
+        ];
+
+        const polaroidTrack = document.getElementById('polaroid-track');
+        const tilts = ['-2.5deg', '2deg', '-1.5deg', '2.5deg', '-2deg'];
+
+        memories.forEach((mem, index) => {
+            const card = document.createElement('div');
+            card.className = 'polaroid-card';
+            card.style.setProperty('--tilt', tilts[index % tilts.length]);
+
+            const placeholderUrl = `https://placehold.co/400x400/${mem.bg}/f5c96a?text=${encodeURIComponent(mem.title)}`;
+            card.innerHTML = `
+                <div class="photo-frame empty" data-card="${index + 1}">
+                    <img src="${placeholderUrl}" alt="${mem.title}" onerror="this.src='https://placehold.co/400x400/2a1f3d/f5c96a?text=Add+Photo'">
+                    <div class="photo-overlay">
+                        <span class="text-2xl mb-1">📷</span>
+                        Tap to add photo
+                    </div>
+                </div>
+                <div class="mt-3 text-center">
+                    <div class="text-base font-extrabold text-rose-900">${mem.title}</div>
+                    <p contenteditable="true" class="text-sm text-stone-600 mt-1">${mem.caption}</p>
+                </div>
+            `;
+            polaroidTrack.appendChild(card);
+        });
+
+        const photoUploader = document.getElementById('photo-uploader');
+        let activePhotoFrame = null;
+
+        document.querySelectorAll('.photo-frame').forEach(frame => {
+            frame.addEventListener('click', () => {
+                activePhotoFrame = frame;
+                photoUploader.click();
+            });
+        });
+
+        photoUploader.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file || !activePhotoFrame) return;
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = activePhotoFrame.querySelector('img');
+                if (img) {
+                    img.src = event.target.result;
+                }
+                activePhotoFrame.classList.remove('empty');
+            };
+            reader.readAsDataURL(file);
+            photoUploader.value = ''; // reset input
+        });
+
+        document.getElementById('to-question-btn').addEventListener('click', () => {
+            goToStage('stage-4');
+        });
+
+        /* =========================================================
+           6. STAGE 4: PLAYFUL QUESTION & CONFETTI CELEBRATION
+        ========================================================= */
+        const noBtn = document.getElementById('no-btn');
+        const yesBtn = document.getElementById('yes-btn');
+        const questionSub = document.getElementById('question-sub');
+        const buttonsArea = document.getElementById('buttons-area');
+        const celebrationBox = document.getElementById('celebration-box');
+
+        const playfulMessages = [
+            'No is not an option 😄',
+            'That button is on New Year’s break!',
+            'Try the golden button instead ✨',
+            'Nice try! Just hit Yes 💖',
+            'You’re stuck with me in 2027! 🥳'
+        ];
+        let noClicks = 0;
+
+        function dodgeNoButton(e) {
+            if (e) e.preventDefault();
+            noClicks++;
+            const msg = playfulMessages[(noClicks - 1) % playfulMessages.length];
+            questionSub.textContent = msg;
+
+            // Playfully move the button around inside a safe offset
+            const randomX = (Math.random() - 0.5) * 140;
+            const randomY = (Math.random() - 0.5) * 70;
+            noBtn.style.transform = `translate(${randomX}px, ${randomY}px) scale(${Math.max(0.75, 1 - noClicks * 0.05)})`;
+
+            if (noClicks >= 5) {
+                noBtn.style.opacity = '0';
+                noBtn.style.pointerEvents = 'none';
+            }
+        }
+
+        noBtn.addEventListener('mouseenter', dodgeNoButton);
+        noBtn.addEventListener('click', dodgeNoButton);
+        noBtn.addEventListener('touchstart', dodgeNoButton, { passive: false });
+
+        yesBtn.addEventListener('click', () => {
+            buttonsArea.classList.add('hidden');
+            questionSub.classList.add('hidden');
+            celebrationBox.classList.remove('hidden');
+            launchConfetti();
+        });
+
+        document.getElementById('restart-btn').addEventListener('click', () => {
+            // Reset playful button & envelope
+            noClicks = 0;
+            noBtn.style.transform = '';
+            noBtn.style.opacity = '1';
+            noBtn.style.pointerEvents = 'auto';
+            buttonsArea.classList.remove('hidden');
+            questionSub.classList.remove('hidden');
+            questionSub.textContent = 'Choose wisely 👇';
+            celebrationBox.classList.add('hidden');
+            goToStage('stage-1');
+        });
+
+        /* =========================================================
+           7. CONFETTI PARTICLE SYSTEM
+        ========================================================= */
+        const confettiCanvas = document.getElementById('confetti-canvas');
+        const confettiCtx = confettiCanvas.getContext('2d');
+        let confettiPieces = [];
+        let confettiActive = false;
+
+        function launchConfetti() {
+            confettiPieces = [];
+            const colors = ['#f5c96a', '#ff5e7e', '#ffffff', '#ffd166', '#a82442'];
+            for (let i = 0; i < 150; i++) {
+                confettiPieces.push({
+                    x: Math.random() * confettiCanvas.width,
+                    y: Math.random() * confettiCanvas.height - confettiCanvas.height,
+                    w: Math.random() * 10 + 5,
+                    h: Math.random() * 6 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speedY: Math.random() * 3.5 + 2,
+                    speedX: (Math.random() - 0.5) * 2.5,
+                    rotation: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 8
+                });
+            }
+            if (!confettiActive) {
+                confettiActive = true;
+                animateConfetti();
+            }
+        }
+
+        function animateConfetti() {
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            let remaining = 0;
+            for (const p of confettiPieces) {
+                p.y += p.speedY;
+                p.x += p.speedX;
+                p.rotation += p.rotSpeed;
+                if (p.y < confettiCanvas.height + 20) remaining++;
+
+                confettiCtx.save();
+                confettiCtx.translate(p.x, p.y);
+                confettiCtx.rotate((p.rotation * Math.PI) / 180);
+                confettiCtx.fillStyle = p.color;
+                confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                confettiCtx.restore();
+            }
+            if (remaining > 0) {
+                requestAnimationFrame(animateConfetti);
+            } else {
+                confettiActive = false;
+                confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            }
+        }
+
+        /* Initialize on window load */
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = function () {
+            resizeCanvas();
+            animateStars();
+        };
+    </script>
+</body>
+</html>
